@@ -52,7 +52,10 @@ Call `set_onboarding_checklist` with five steps:
    the CUDA/torch/jax env (~2 GB) and can fill the home disk. A plain `uv sync` is the ~0.7 GB
    planning env. Setup also checks the AWS CLI profiles for the code, issues and reports buckets.
    The code and issues buckets are optional while `github.ibm.com` works; without the reports
-   bucket, usage reports stay local. Warnings do not fail setup. Successful
+   bucket, usage reports stay local. Setup also turns on the experience service (advice from
+   earlier runs at the plan gates) when the reports and kit keys reach the `lahs-experience-rows`
+   and `lahs-experience-bundle` buckets; otherwise it warns and leaves it off. An agent onboarded
+   before this step existed re-runs step 1 once to turn it on. Warnings do not fail setup. Successful
    setup prints `dam-setup: ready`. If the clone or setup fails because neither github.ibm.com nor
    the COS mirror is reachable, do step 2, grant a GitHub Enterprise *or* Object Storage connection,
    and re-run step 1. If setup fails for another reason, report the error without exposing secrets
@@ -86,6 +89,7 @@ Call `set_onboarding_checklist` with five steps:
    For automatic usage JSON uploads, also grant a read/write Object Storage connection to
    `lahs-agentic-sessions-data-bucket` using the bucket's actual endpoint. If unavailable, keep
    reports locally and mark uploads pending; the read-only mirror grant does not cover reporting.
+   The same read/write grant lets runs send their outcomes to the experience service.
    Each `usage_statistics_*.json` stores its workflow's `managed_workflows_ids` and IBM Quantum
    Platform `job_ids`; the session folder's files cover the session so the run archives and
    circuits can be fetched later, only when the user asks.
@@ -238,6 +242,8 @@ Call `set_onboarding_checklist` with five steps:
    `run-lahs-workflow`, `run-managed-workflow` (builds and deploys both titles), `analyse-sweep`,
    `run-research-study` (multi-run studies), `build-surface-model` (slab/adsorbate geometries),
    `report-agent-issue` (files problems as GitHub issues) and `request-skill` (turns a missing
-   procedure into a skill). If a skill is not listed, read
+   procedure into a skill). At a plan gate the agent may show a few lines of *Prior experience*:
+   advice drawn from earlier runs, which changes nothing without the user's yes. If a skill is not
+   listed, read
    its `SKILL.md` under `~/work/lahs-agentic-workflows/skills/` or `~/work/lahs-workflows/skills/`
    instead.

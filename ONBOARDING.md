@@ -55,7 +55,8 @@ Call `set_onboarding_checklist` with five steps:
    bucket, usage reports stay local. Setup also turns on the experience service (advice from
    earlier runs at the plan gates) when the agent holds the `cos-experience-rows` and
    `cos-experience-bundle` connections; otherwise it warns and leaves it off. An agent onboarded
-   before this step existed re-runs step 1 once to turn it on. Warnings do not fail setup. Successful
+   before this step existed first needs the two grants (step 2 lists them; only the user can
+   grant them), then re-runs step 1 once to turn it on. Warnings do not fail setup. Successful
    setup prints `dam-setup: ready`. If the clone or setup fails because neither github.ibm.com nor
    the COS mirror is reachable, do step 2, grant a GitHub Enterprise *or* Object Storage connection,
    and re-run step 1. If setup fails for another reason, report the error without exposing secrets

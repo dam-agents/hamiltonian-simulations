@@ -53,8 +53,8 @@ Call `set_onboarding_checklist` with five steps:
    planning env. Setup also checks the AWS CLI profiles for the code, issues and reports buckets.
    The code and issues buckets are optional while `github.ibm.com` works; without the reports
    bucket, usage reports stay local. Setup also turns on the experience service (advice from
-   earlier runs at the plan gates) when the reports and kit keys reach the `lahs-experience-rows`
-   and `lahs-experience-bundle` buckets; otherwise it warns and leaves it off. An agent onboarded
+   earlier runs at the plan gates) when the agent holds the `cos-experience-rows` and
+   `cos-experience-bundle` connections; otherwise it warns and leaves it off. An agent onboarded
    before this step existed re-runs step 1 once to turn it on. Warnings do not fail setup. Successful
    setup prints `dam-setup: ready`. If the clone or setup fails because neither github.ibm.com nor
    the COS mirror is reachable, do step 2, grant a GitHub Enterprise *or* Object Storage connection,
@@ -89,7 +89,8 @@ Call `set_onboarding_checklist` with five steps:
    For automatic usage JSON uploads, also grant a read/write Object Storage connection to
    `lahs-agentic-sessions-data-bucket` using the bucket's actual endpoint. If unavailable, keep
    reports locally and mark uploads pending; the read-only mirror grant does not cover reporting.
-   The same read/write grant lets runs send their outcomes to the experience service.
+   The experience service needs its own two grants, `cos-experience-rows` (runs send their
+   outcomes) and `cos-experience-bundle` (they read the advice), listed below.
    Each `usage_statistics_*.json` stores its workflow's `managed_workflows_ids` and IBM Quantum
    Platform `job_ids`; the session folder's files cover the session so the run archives and
    circuits can be fetched later, only when the user asks.
@@ -102,7 +103,9 @@ Call `set_onboarding_checklist` with five steps:
       --connection cos-kit-code-ro \
       --connection cos-agent-issues \
       --connection cos-agent-reports \
-      --connection cos-dataplane
+      --connection cos-dataplane \
+      --connection cos-experience-rows \
+      --connection cos-experience-bundle
      bin/dam-setup --agent <Replace by $PLATFORM_AGENT_NAME>
    ```
    This setup the GHE and cos connection, then grant them to you and finish setting up your workspace, don't forget to replace the $PLATFORM_AGENT_NAME by your name. The onboarding is not yet finished. Continue following the next steps.

@@ -17,11 +17,15 @@ run from `~/work/lahs-agentic-workflows` after step 1.
 >   Never expose “shots” to users.
 > * **IBM Quantum managed workflows, not “Qiskit Functions”:** workflows run on the deployed
 >   `lahs-workflows` or `lahs-workflows-gpu` IBM Quantum managed workflows; never call the offering
->   “Qiskit Functions” (that now names the catalog service) or “formerly …”. A cluster satellite is
->   the secondary alternative (`connect-cluster` skill).
+>   “Qiskit Functions” (that now names the catalog service) or “formerly …”. A cluster satellite or generic direct OpenShift connection is
+>   a secondary alternative (`connect-cluster` skill).
 
 Follow these steps in order. If a step fails, resolve it before continuing. Never ask the user to
 share a token, API key or CRN-plus-key pair in chat, and never print or enter a key yourself.
+
+The kit presets `LAHS_SITE=dam` for every agent process, so a workflow YAML needs no per-site
+setting. A YAML without a `dam` site still needs `--site local` on `bin/dam-workflow`, because
+dropping the flag selects `dam` from that preset (see the `run-workflow` skill).
 
 Call `set_onboarding_checklist` with five steps:
 - id `setup`, label "Clone lahs-agentic-workflows into ~/work and update both repos (bin/dam-setup setup)";
@@ -52,11 +56,7 @@ Call `set_onboarding_checklist` with five steps:
    the CUDA/torch/jax env (~2 GB) and can fill the home disk. A plain `uv sync` is the ~0.7 GB
    planning env. Setup also checks the AWS CLI profiles for the code, issues and reports buckets.
    The code and issues buckets are optional while `github.ibm.com` works; without the reports
-   bucket, usage reports stay local. Setup also turns on the experience service (advice from
-   earlier runs at the plan gates) when the agent holds the `cos-experience-rows` and
-   `cos-experience-bundle` connections; otherwise it warns and leaves it off. An agent onboarded
-   before this step existed first needs the two grants (step 2 lists them; only the user can
-   grant them), then re-runs step 1 once to turn it on. Warnings do not fail setup. Successful
+   bucket, usage reports stay local. Warnings do not fail setup. Successful
    setup prints `dam-setup: ready`. If the clone or setup fails because neither github.ibm.com nor
    the COS mirror is reachable, do step 2, grant a GitHub Enterprise *or* Object Storage connection,
    and re-run step 1. If setup fails for another reason, report the error without exposing secrets
@@ -90,8 +90,6 @@ Call `set_onboarding_checklist` with five steps:
    For automatic usage JSON uploads, also grant a read/write Object Storage connection to
    `lahs-agentic-sessions-data-bucket` using the bucket's actual endpoint. If unavailable, keep
    reports locally and mark uploads pending; the read-only mirror grant does not cover reporting.
-   The experience service needs its own two grants, `cos-experience-rows` (runs send their
-   outcomes) and `cos-experience-bundle` (they read the advice), listed below.
    Each `usage_statistics_*.json` stores its workflow's `managed_workflows_ids` and IBM Quantum
    Platform `job_ids`; the session folder's files cover the session so the run archives and
    circuits can be fetched later, only when the user asks.
@@ -246,8 +244,54 @@ Call `set_onboarding_checklist` with five steps:
    `run-lahs-workflow`, `run-managed-workflow` (builds and deploys both titles), `analyse-sweep`,
    `run-research-study` (multi-run studies), `build-surface-model` (slab/adsorbate geometries),
    `report-agent-issue` (files problems as GitHub issues) and `request-skill` (turns a missing
-   procedure into a skill). At a plan gate the agent may show a few lines of *Prior experience*:
-   advice drawn from earlier runs, which changes nothing without the user's yes. If a skill is not
-   listed, read
+   procedure into a skill). If a skill is not listed, read
    its `SKILL.md` under `~/work/lahs-agentic-workflows/skills/` or `~/work/lahs-workflows/skills/`
    instead.
+
+## Optional add-on: shell satellite for CCC or OpenShift
+
+This is optional; it does not replace the managed-workflows account/deployment checklist above.
+Offer it when the user wants CCC/LSF, vela or another OpenShift cluster through their own PC.
+To use the satellite, the user must already have working connections from their PC to the
+selected backends: CCC over SSH/LSF and/or vela over OpenShift/MLBatch.
+Read `skills/connect-cluster/references/satellite.md` from the agentic checkout and keep its
+visible checklist. The user prepares Git access, `git`, `uv`, `dam`, backend
+logins, COS/rclone access and site variables on their PC, including `LAHS_CCC_SSH_HOST` for
+CCC and/or `LAHS_VELA_NAMESPACE` for vela, then runs, from their local
+`lahs-agentic-workflows` checkout:
+
+```bash
+bin/exec-shell start --cwd "$HOME/.repo/lahs-workflows"
+```
+
+**Your turn — another terminal on your PC:**
+
+```bash
+dam satellite grant exec-shell <agent>
+dam satellite list
+```
+
+Replace `<agent>` with this agent's name and the checkout path with the user's actual path.
+Require a successful launcher access check for every selected site: noninteractive SSH for CCC,
+and a read-only AppWrapper query in the selected namespace for vela using the current `oc` context.
+The launcher refuses startup if neither site is configured or any configured site fails; guide
+the user to fix access and retry before marking setup complete. No calculation is submitted.
+Check online/granted, then ask the user to open a **new DAM session** to load the `exec-shell`
+MCP tool. Grant a separate Object Storage connection for read access to the workflow's actual
+COS bucket/prefix and endpoint when needed; the kit's existing grants may not cover it.
+
+The satellite connection must be available when submitting jobs.
+This is a general Bash shell using the user's environment and
+permissions. The launcher clones or pulls the checkout and runs `uv sync --extra core --inexact`;
+logins and cluster provisioning remain user setup steps.
+
+For every run, follow `skills/run-workflow/references/satellite.md`: create the YAML locally in
+DAM, validate it, send it as base64 through Bash, decode and verify it on the PC, then execute
+that decoded YAML. **All satellite workflows use the dataplane**, with a COS home store and
+sites dispatching to CCC (`lsf`) or vela/OpenShift (`mlbatch`). After running, **fetch the results
+from COS into DAM and analyze them**, publish the science report and save usage JSON. A remote
+log or successful command exit alone is insufficient.
+
+For a generic OpenShift/MLBatch cluster whose API DAM can reach, the agent can instead use an
+attached Kubernetes/OpenShift connection directly. Follow `skills/connect-cluster/references/direct.md`
+for the host setup and sandbox coordinator; vela continues through exec-shell.

@@ -31,6 +31,10 @@ In its first session, the agent:
    the session's terminal;
 6. confirms that the `lahs-workflows` IBM Quantum managed workflows are deployed.
 
+The kit presets `LAHS_SITE=dam`, so a workflow YAML needs no per-site setting here. A YAML with
+no `dam` site still needs `--site local` on `bin/dam-workflow` (`plan`/`fetch`/`orchestrate`),
+since dropping the flag selects `dam` from that preset.
+
 The kit declares these skills:
 
 - `connect-cluster`, `preflight`, `run-workflow`, `report-run`, `agent-run-report` from
@@ -42,6 +46,17 @@ The kit declares these skills:
 If the platform did not install them at creation, onboarding installs them from the three sources;
 onboarding automatically registers the Qiskit source if missing. If either Hamiltonian Simulations source is missing,
 its skills remain readable from the cloned checkouts, so adding those sources is optional.
+
+## Optional shell satellite
+
+For CCC/LSF or vela/OpenShift, onboarding also explains how to start `exec-shell` on your PC,
+grant it to the agent and load its MCP tool in a new session. Keep the PC awake, connected and
+running the satellite during submission; afterward backend jobs continue without the MCP server.
+Managed workflows remains the default and its setup is still required.
+
+Every satellite workflow uses the COS dataplane: the agent creates and validates YAML locally,
+transfers it as base64, decodes and executes that file on the PC, then fetches COS results into
+DAM for analysis and reporting. See [onboarding](ONBOARDING.md#optional-add-on-shell-satellite-for-ccc-or-openshift).
 
 ## Before you start
 

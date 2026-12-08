@@ -133,6 +133,10 @@ egressRules:
   - host: cdnjs.cloudflare.com
     method: GET
 
+env:
+  - name: LAHS_SITE
+    value: "dam"
+
 # The first turn of a new agent. Every step in ONBOARDING.md is safe to re-run.
 onboarding:
   prompt: >-

@@ -44,6 +44,14 @@ skills:
     name: report-run
   - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
     name: agent-run-report
+  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
+    name: paper-grounding
+  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
+    name: run-research-study
+  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
+    name: report-agent-issue
+  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
+    name: request-skill
   - source: https://github.ibm.com/LAHS/lahs-workflows
     name: run-lahs-workflow
   - source: https://github.ibm.com/LAHS/lahs-workflows
@@ -51,13 +59,7 @@ skills:
   - source: https://github.ibm.com/LAHS/lahs-workflows
     name: analyse-sweep
   - source: https://github.ibm.com/LAHS/lahs-workflows
-    name: run-research-study
-  - source: https://github.ibm.com/LAHS/lahs-workflows
     name: build-surface-model
-  - source: https://github.ibm.com/LAHS/lahs-workflows
-    name: report-agent-issue
-  - source: https://github.ibm.com/LAHS/lahs-workflows
-    name: request-skill
   - source: https://github.com/Qiskit/skills
     name: select-error-mitigation
   - source: https://github.com/Qiskit/skills
@@ -141,7 +143,7 @@ onboarding:
     install the execution env (`uv sync --extra core`/`--all-extras`) or run the pipeline from the
     checkout. Then check GitHub access, automatically register the https://github.com/Qiskit/skills
     skill source if missing using skill source tools or `dam skill source add`,
-    install the fifteen listed skills from the three sources, download the complete managed-workflows-quickstart
+    install the sixteen listed skills from the three sources, download the complete managed-workflows-quickstart
     folder from Qiskit and add its run-managed-workflow priority note as ONBOARDING.md specifies, guide
     the user through saving their IBM
     Quantum account (managed workflows instance CRN and API key,

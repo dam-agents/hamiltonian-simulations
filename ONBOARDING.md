@@ -31,7 +31,7 @@ Call `set_onboarding_checklist` with five steps:
 - id `setup`, label "Clone lahs-agentic-workflows into ~/work and update both repos (bin/dam-setup setup)";
 - id `github`, label "Grant this agent a GitHub Enterprise connection with read access to both Hamiltonian Simulations
   knowledge bases on github.ibm.com (or the Object Storage mirror)";
-- id `skills`, label "Set up the fifteen skills from the knowledge bases and Qiskit";
+- id `skills`, label "Set up the sixteen skills from the knowledge bases and Qiskit";
 - id `account`, label "Save your IBM Quantum account (managed workflows instance CRN and API key) in the
   session's terminal";
 - id `function`, label "Confirm the deployed IBM Quantum managed workflows (CPU and GPU)".
@@ -133,17 +133,18 @@ Call `set_onboarding_checklist` with five steps:
      **Skills → Add source** is optional for these two sources (use the repository URL; both
      expose `skills/` at the repository root). The user may also run `dam skill source add <url>`
      from their machine.
-   The fifteen skills are:
+   The sixteen skills are:
    - `lahs-agentic-workflows`: `connect-cluster`, `preflight`, `run-workflow`, `report-run`,
-     `agent-run-report`;
+     `agent-run-report`, `paper-grounding`, `run-research-study`, `report-agent-issue`,
+     `request-skill`;
    - `lahs-workflows`: `run-lahs-workflow`, `run-managed-workflow`, `analyse-sweep`,
-     `run-research-study`, `build-surface-model`, `report-agent-issue`, `request-skill`;
+     `build-surface-model`;
    - `Qiskit/skills`: `select-error-mitigation`, `simulate-fermionic-systems`,
      `managed-workflows-quickstart`.
 
    If your harness has no skill tools, read the Hamiltonian Simulations `SKILL.md` files from the
    checkouts and have the user enable the three Qiskit skills in DAM's Skills UI. Confirm all three
-   Qiskit skills are available with their bundled scripts and references. The other twelve must
+   Qiskit skills are available with their bundled scripts and references. The other thirteen must
    be installed or readable from the checkouts. Complete the quickstart checks below before
    calling `complete_onboarding_step` for `skills`; otherwise report what is missing and leave it open.
    Download/install the entire `skills/managed-workflows-quickstart` folder during onboarding,
@@ -240,11 +241,12 @@ Call `set_onboarding_checklist` with five steps:
    that this agent's skills guide the next steps:
    `run-workflow` prepares and runs a pipeline, `preflight` checks access before a job,
    `report-run` publishes the science report, and `agent-run-report` always saves usage JSON and
-   publishes the operator meta-report on request; `connect-cluster` sets up the secondary cluster path. From lahs-workflows come
-   `run-lahs-workflow`, `run-managed-workflow` (builds and deploys both titles), `analyse-sweep`,
-   `run-research-study` (multi-run studies), `build-surface-model` (slab/adsorbate geometries),
-   `report-agent-issue` (files problems as GitHub issues) and `request-skill` (turns a missing
-   procedure into a skill). If a skill is not listed, read
+   publishes the operator meta-report on request; `connect-cluster` sets up the secondary cluster path;
+   `paper-grounding` reads a paper page by page; `run-research-study` runs multi-run studies,
+   `report-agent-issue` files problems as GitHub issues and `request-skill` turns a missing
+   procedure into a skill, each with the rules of the repository it works in. From lahs-workflows
+   come `run-lahs-workflow`, `run-managed-workflow` (builds and deploys both titles),
+   `analyse-sweep` and `build-surface-model` (slab/adsorbate geometries). If a skill is not listed, read
    its `SKILL.md` under `~/work/lahs-agentic-workflows/skills/` or `~/work/lahs-workflows/skills/`
    instead.
 

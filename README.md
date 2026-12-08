@@ -6,8 +6,8 @@ This repository is only the kit definition: [`kit.yaml`](kit.yaml) and
 [`ONBOARDING.md`](ONBOARDING.md). The Hamiltonian Simulations knowledge bases are provided by the
 GitHub Enterprise repositories:
 
-- [`lahs-agentic-workflows`](https://github.ibm.com/LAHS/lahs-agentic-workflows) — `connect-cluster`, `preflight`, `run-workflow`, `report-run`, `agent-run-report`
-- [`lahs-workflows`](https://github.ibm.com/LAHS/lahs-workflows) — `run-lahs-workflow`, `run-managed-workflow`, `analyse-sweep`, `run-research-study`, `build-surface-model`, `report-agent-issue`, `request-skill`
+- [`lahs-agentic-workflows`](https://github.ibm.com/LAHS/lahs-agentic-workflows) — `connect-cluster`, `preflight`, `run-workflow`, `report-run`, `agent-run-report`, `paper-grounding`, `run-research-study`, `report-agent-issue`, `request-skill`
+- [`lahs-workflows`](https://github.ibm.com/LAHS/lahs-workflows) — `run-lahs-workflow`, `run-managed-workflow`, `analyse-sweep`, `build-surface-model`
 
 Three additional skills come from [`Qiskit/skills`](https://github.com/Qiskit/skills):
 `select-error-mitigation`, `simulate-fermionic-systems` and `managed-workflows-quickstart`.
@@ -37,10 +37,11 @@ since dropping the flag selects `dam` from that preset.
 
 The kit declares these skills:
 
-- `connect-cluster`, `preflight`, `run-workflow`, `report-run`, `agent-run-report` from
+- `connect-cluster`, `preflight`, `run-workflow`, `report-run`, `agent-run-report`,
+  `paper-grounding`, `run-research-study`, `report-agent-issue`, `request-skill` from
   `lahs-agentic-workflows`;
-- `run-lahs-workflow`, `run-managed-workflow`, `analyse-sweep`, `run-research-study`,
-  `build-surface-model`, `report-agent-issue`, `request-skill` from `lahs-workflows`;
+- `run-lahs-workflow`, `run-managed-workflow`, `analyse-sweep`, `build-surface-model` from
+  `lahs-workflows`;
 - `select-error-mitigation`, `simulate-fermionic-systems`, `managed-workflows-quickstart` from `Qiskit/skills`.
 
 If the platform did not install them at creation, onboarding installs them from the three sources;

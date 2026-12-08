@@ -25,7 +25,7 @@ In its first session, the agent:
    `lahs-workflows` into `~/work/lahs-workflows`, and installs the minimal tooling environment;
 3. checks access — GitHub Enterprise *or* the read-only COS mirror (`s3://hs-distributions-bucket/hamiltonian-simulations-kit/` on `s3.us-south.cloud-object-storage.appdomain.cloud`);
 4. automatically registers the `https://github.com/Qiskit/skills` source if missing and installs its three declared skills;
-   installs the other twelve from the Hamiltonian Simulations sources, or reads them from the
+   installs the other thirteen from the Hamiltonian Simulations sources, or reads them from the
    checkouts when those sources are missing;
 5. guides you through saving your IBM Quantum account (managed workflows instance CRN and API key) using
    the session's terminal;
@@ -50,14 +50,15 @@ its skills remain readable from the cloned checkouts, so adding those sources is
 
 ## Optional shell satellite
 
-For CCC/LSF or vela/OpenShift, onboarding also explains how to start `exec-shell` on your PC,
-grant it to the agent and load its MCP tool in a new session. Keep the PC awake, connected and
-running the satellite during submission; afterward backend jobs continue without the MCP server.
-Managed workflows remains the default and its setup is still required.
+For an HPC cluster over SSH/LSF or an OpenShift cluster over MLBatch, onboarding also explains
+how to start `exec-shell` on your PC, grant it to the agent and load its MCP tool in a new
+session. The `connect-cluster` skill covers the cluster-specific settings and checks. Keep the PC
+awake, connected and running the satellite during submission; afterward backend jobs continue
+without the MCP server. Managed workflows remains the default and its setup is still required.
 
 Every satellite workflow uses the COS dataplane: the agent creates and validates YAML locally,
 transfers it as base64, decodes and executes that file on the PC, then fetches COS results into
-DAM for analysis and reporting. See [onboarding](ONBOARDING.md#optional-add-on-shell-satellite-for-ccc-or-openshift).
+DAM for analysis and reporting. See [onboarding](ONBOARDING.md#optional-add-on-shell-satellite-for-your-cluster).
 
 ## Before you start
 

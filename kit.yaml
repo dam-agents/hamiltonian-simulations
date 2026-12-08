@@ -46,12 +46,6 @@ skills:
     name: agent-run-report
   - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
     name: paper-grounding
-  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
-    name: run-research-study
-  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
-    name: report-agent-issue
-  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
-    name: request-skill
   - source: https://github.ibm.com/LAHS/lahs-workflows
     name: run-lahs-workflow
   - source: https://github.ibm.com/LAHS/lahs-workflows
@@ -60,6 +54,12 @@ skills:
     name: analyse-sweep
   - source: https://github.ibm.com/LAHS/lahs-workflows
     name: build-surface-model
+  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
+    name: run-research-study
+  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
+    name: report-agent-issue
+  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
+    name: request-skill
   - source: https://github.com/Qiskit/skills
     name: select-error-mitigation
   - source: https://github.com/Qiskit/skills

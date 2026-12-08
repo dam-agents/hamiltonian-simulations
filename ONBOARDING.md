@@ -250,16 +250,16 @@ Call `set_onboarding_checklist` with five steps:
    its `SKILL.md` under `~/work/lahs-agentic-workflows/skills/` or `~/work/lahs-workflows/skills/`
    instead.
 
-## Optional add-on: shell satellite for CCC or OpenShift
+## Optional add-on: shell satellite for your cluster
 
 This is optional; it does not replace the managed-workflows account/deployment checklist above.
-Offer it when the user wants CCC/LSF, vela or another OpenShift cluster through their own PC.
-To use the satellite, the user must already have working connections from their PC to the
-selected backends: CCC over SSH/LSF and/or vela over OpenShift/MLBatch.
+Offer it when the user wants an HPC cluster over SSH/LSF or an OpenShift cluster over MLBatch
+through their own PC. To use the satellite, the user must already have working connections from
+their PC to the selected backends.
 Read `skills/connect-cluster/references/satellite.md` from the agentic checkout and keep its
-visible checklist. The user prepares Git access, `git`, `uv`, `dam`, backend
-logins, COS/rclone access and site variables on their PC, including `LAHS_CCC_SSH_HOST` for
-CCC and/or `LAHS_VELA_NAMESPACE` for vela, then runs, from their local
+visible checklist; it names the cluster-specific variables and checks for each backend. The user
+prepares Git access, `git`, `uv`, `dam`, backend logins, COS/rclone access and the site variables
+that reference lists on their PC, then runs, from their local
 `lahs-agentic-workflows` checkout:
 
 ```bash
@@ -274,8 +274,9 @@ dam satellite list
 ```
 
 Replace `<agent>` with this agent's name and the checkout path with the user's actual path.
-Require a successful launcher access check for every selected site: noninteractive SSH for CCC,
-and a read-only AppWrapper query in the selected namespace for vela using the current `oc` context.
+Require a successful launcher access check for every selected site, as the reference describes:
+noninteractive SSH for an LSF site, and a read-only AppWrapper query in the selected namespace
+for an MLBatch site using the current `oc` context.
 The launcher refuses startup if neither site is configured or any configured site fails; guide
 the user to fix access and retry before marking setup complete. No calculation is submitted.
 Check online/granted, then ask the user to open a **new DAM session** to load the `exec-shell`
@@ -290,10 +291,11 @@ logins and cluster provisioning remain user setup steps.
 For every run, follow `skills/run-workflow/references/satellite.md`: create the YAML locally in
 DAM, validate it, send it as base64 through Bash, decode and verify it on the PC, then execute
 that decoded YAML. **All satellite workflows use the dataplane**, with a COS home store and
-sites dispatching to CCC (`lsf`) or vela/OpenShift (`mlbatch`). After running, **fetch the results
-from COS into DAM and analyze them**, publish the science report and save usage JSON. A remote
-log or successful command exit alone is insufficient.
+sites dispatching to an HPC cluster over `lsf` or an OpenShift cluster over `mlbatch`. After
+running, **fetch the results from COS into DAM and analyze them**, publish the science report and
+save usage JSON. A remote log or successful command exit alone is insufficient.
 
 For a generic OpenShift/MLBatch cluster whose API DAM can reach, the agent can instead use an
 attached Kubernetes/OpenShift connection directly. Follow `skills/connect-cluster/references/direct.md`
-for the host setup and sandbox coordinator; vela continues through exec-shell.
+for the host setup and sandbox coordinator; use the satellite path above for a cluster that DAM
+cannot reach directly.

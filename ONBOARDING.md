@@ -3,8 +3,9 @@
 The first session of an agent created from [`kit.yaml`](kit.yaml) follows this file to set the
 agent up to run lahs-workflows. The public kit seeds only its `kit.yaml` and this `ONBOARDING.md`
 into the agent's home directory; the working `lahs-agentic-workflows` checkout is cloned into
-`~/work/lahs-agentic-workflows`, and `lahs-workflows` into `~/work/lahs-workflows`. The Qiskit
-skills are installed by DAM from `https://github.com/Qiskit/skills`. Commands below
+`~/work/lahs-agentic-workflows`, and `lahs-workflows` into `~/work/lahs-workflows`. The
+Hamiltonian Simulations skills are installed by DAM from
+`https://github.ibm.com/LAHS/aa-workflows-skills`, and the Qiskit skills from `https://github.com/Qiskit/skills`. Commands below
 run from `~/work/lahs-agentic-workflows` after step 1.
 
 > **Nomenclature:**
@@ -25,13 +26,15 @@ share a token, API key or CRN-plus-key pair in chat, and never print or enter a 
 
 The kit presets `LAHS_SITE=dam` for every agent process, so a workflow YAML needs no per-site
 setting. A YAML without a `dam` site still needs `--site local` on `bin/dam-workflow`, because
-dropping the flag selects `dam` from that preset (see the `run-workflow` skill).
+dropping the flag selects `dam` from that preset (see the `connect-cluster` skill's
+`references/dam-coordinator.md`).
 
 Call `set_onboarding_checklist` with five steps:
 - id `setup`, label "Clone lahs-agentic-workflows into ~/work and update both repos (bin/dam-setup setup)";
-- id `github`, label "Grant this agent a GitHub Enterprise connection with read access to both Hamiltonian Simulations
-  knowledge bases on github.ibm.com (or the Object Storage mirror)";
-- id `skills`, label "Set up the sixteen skills from the knowledge bases and Qiskit";
+- id `github`, label "Grant this agent a GitHub Enterprise connection with read access to both
+  Hamiltonian Simulations knowledge bases and aa-workflows-skills on github.ibm.com (or the Object
+  Storage mirror)";
+- id `skills`, label "Set up the twenty-two skills from aa-workflows-skills and Qiskit";
 - id `account`, label "Save your IBM Quantum account (managed workflows instance CRN and API key) in the
   session's terminal";
 - id `function`, label "Confirm the deployed IBM Quantum managed workflows (CPU and GPU)".
@@ -52,7 +55,7 @@ Call `set_onboarding_checklist` with five steps:
    The manifest is saved persistently to `~/work/hamiltonian-simulations-kit-manifest.json` (not `/tmp`,
    which is cleared on hibernate). In this sandbox use `uv run --no-project --with …` for tooling;
    never install the execution env (`uv sync --extra core`/`--all-extras`) or run the pipeline
-   (`uv run workflow run/orchestrate/study run`) from `~/work/lahs-workflows`, because it pulls
+   (`uv run workflow run/orchestrate`) from `~/work/lahs-workflows`, because it pulls
    the CUDA/torch/jax env (~2 GB) and can fill the home disk. A plain `uv sync` is the ~0.7 GB
    planning env. Setup also checks the AWS CLI profiles for the code, issues and reports buckets.
    The code and issues buckets are optional while `github.ibm.com` works; without the reports
@@ -63,8 +66,8 @@ Call `set_onboarding_checklist` with five steps:
    and stop. When it prints `dam-setup: ready`, call `complete_onboarding_step` for `setup`.
 
 2. **GitHub or COS access.** The agent needs *one* of:
-   - **GitHub Enterprise** (preferred when available): read on both `LAHS/lahs-agentic-workflows`
-     and `LAHS/lahs-workflows` on `github.ibm.com`, or
+   - **GitHub Enterprise** (preferred when available): read on `LAHS/lahs-agentic-workflows`,
+     `LAHS/lahs-workflows` and `LAHS/aa-workflows-skills` on `github.ibm.com`, or
    - **Object Storage** mirror: read on `hs-distributions-bucket/hamiltonian-simulations-kit`
      on `https://s3.us-south.cloud-object-storage.appdomain.cloud` (any connection name; `dam-setup`
      finds it by endpoint via `aws s3 cp`, the agent never writes there).
@@ -74,12 +77,13 @@ Call `set_onboarding_checklist` with five steps:
    ```bash
    git ls-remote https://github.ibm.com/LAHS/lahs-agentic-workflows.git HEAD
    git ls-remote https://github.ibm.com/LAHS/lahs-workflows.git HEAD
+   git ls-remote https://github.ibm.com/LAHS/aa-workflows-skills.git HEAD
    ```
 
    Each command must print a commit hash *or* `~/work/hamiltonian-simulations-kit-manifest.json` must
-   exist from a COS fallback (`cat ~/work/hamiltonian-simulations-kit-manifest.json`). If both
-   `git ls-remote` fail and no manifest exists, name which path failed. For GitHub, ask the user to
-   grant a GitHub Enterprise connection with read access to both repositories under agent →
+   exist from a COS fallback (`cat ~/work/hamiltonian-simulations-kit-manifest.json`). If the
+   `git ls-remote` calls fail and no manifest exists, name which path failed. For GitHub, ask the user to
+   grant a GitHub Enterprise connection with read access to the three repositories under agent →
    Connections; for COS, ask them to grant an Object Storage connection with endpoint
    `https://s3.us-south.cloud-object-storage.appdomain.cloud` and bucket `hs-distributions-bucket`
    (read-only). If DAM requests network approval, ask the user to approve `github.ibm.com` or
@@ -104,10 +108,15 @@ Call `set_onboarding_checklist` with five steps:
       --connection cos-agent-reports \
       --connection cos-dataplane \
       --connection cos-experience-rows \
-      --connection cos-experience-bundle
+      --connection cos-experience-bundle \
+      --connection cos-agent-sessions
      bin/dam-setup --agent <Replace by $PLATFORM_AGENT_NAME>
    ```
    This setup the GHE and cos connection, then grant them to you and finish setting up your workspace, don't forget to replace the $PLATFORM_AGENT_NAME by your name. The onboarding is not yet finished. Continue following the next steps.
+   If the setup warned "no owner email", ask the user to run once on its machine, in an
+   lahs-agentic-workflows repo root, `bin/dam-setup --agent <Replace by $PLATFORM_AGENT_NAME> --copy-only`
+   (DAM tells you nothing about your owner, so the session records carry no user until then), then
+   run `bash ~/work/lahs-agentic-workflows/bin/dam-setup pull` yourself.
 
 3. **Set up the skills.** The kit's `skills:` entries may install only from sources that already
    exist. Check your available skill sources and the cloned checkouts first.
@@ -123,29 +132,36 @@ Call `set_onboarding_checklist` with five steps:
      Enable only `select-error-mitigation`, `simulate-fermionic-systems` and
      `managed-workflows-quickstart` from this source.
    - Install each available source's listed skills below with your skill tools; skip any
-     already present. The Hamiltonian Simulations sources are
-     `https://github.ibm.com/LAHS/lahs-agentic-workflows` and `https://github.ibm.com/LAHS/lahs-workflows`.
+     already present. The Hamiltonian Simulations source is
+     `https://github.ibm.com/LAHS/aa-workflows-skills`.
+   - An agent onboarded before the skills moved has same-named copies from the
+     `https://github.ibm.com/LAHS/lahs-agentic-workflows` and
+     `https://github.ibm.com/LAHS/lahs-workflows` sources (and `run-workflow`): those sources no
+     longer ship them, and the kit ones call kit files that no longer exist. Remove those and
+     install the listed skills from `aa-workflows-skills` instead of skipping them.
    - If a source exists but a listed skill is missing, refresh the source first (`dam skill source
      refresh <url>` drops its scan cache; the next catalog re-scans upstream), then install it.
-   - If either Hamiltonian Simulations source is missing, do not block onboarding: its skills
-     are already readable from `~/work/lahs-agentic-workflows/skills/` or `~/work/lahs-workflows/skills/`.
-     Acknowledge that the source is missing, and mention that adding it in DAM's
-     **Skills → Add source** is optional for these two sources (use the repository URL; both
-     expose `skills/` at the repository root). The user may also run `dam skill source add <url>`
+   - If the Hamiltonian Simulations source is missing, do not block onboarding: run
+     `bin/dam-setup fetch aa-workflows-skills` (git, else the COS mirror) and read its skills from
+     `~/work/aa-workflows-skills/skills/`. Acknowledge that the source is missing, and mention
+     that adding it in DAM's **Skills → Add source** is optional (use the repository URL; it
+     exposes `skills/` at the repository root). The user may also run `dam skill source add <url>`
      from their machine.
-   The sixteen skills are:
-   - `lahs-agentic-workflows`: `connect-cluster`, `preflight`, `run-workflow`, `report-run`,
-     `agent-run-report`, `paper-grounding`, `run-research-study`, `report-agent-issue`,
-     `request-skill`;
-   - `lahs-workflows`: `run-lahs-workflow`, `run-managed-workflow`, `analyse-sweep`,
-     `build-surface-model`;
+   The twenty-two skills are:
+   - `aa-workflows-skills`: `report-agent-issue`, `request-skill`, `agent-run-report`,
+     `agent-sessions`, `experience`, `run-research-study`, `paper-grounding`, `paper-reading`,
+     `literature-survey`, `check-license`, `report-run`, `analyse-sweep`, `lsf-jobs`,
+     `run-lahs-workflow`, `run-managed-workflow`, `quantum-run-research-study`,
+     `build-surface-model`, `connect-cluster`, `preflight`;
    - `Qiskit/skills`: `select-error-mitigation`, `simulate-fermionic-systems`,
      `managed-workflows-quickstart`.
 
-   If your harness has no skill tools, read the Hamiltonian Simulations `SKILL.md` files from the
-   checkouts and have the user enable the three Qiskit skills in DAM's Skills UI. Confirm all three
-   Qiskit skills are available with their bundled scripts and references. The other thirteen must
-   be installed or readable from the checkouts. Complete the quickstart checks below before
+   If your harness has no skill tools, read the Hamiltonian Simulations `SKILL.md` files from
+   `~/work/aa-workflows-skills/skills/` (if that folder is not there, run `bin/dam-setup fetch
+   aa-workflows-skills` first) and have the user enable the three Qiskit skills in DAM's Skills
+   UI. Confirm all three Qiskit skills are available with their bundled scripts and references.
+   The other nineteen must be installed or readable from that checkout. The kit sets `AAS_DOMAIN=quantum` for every agent
+   process, so the skills read their quantum sections. Complete the quickstart checks below before
    calling `complete_onboarding_step` for `skills`; otherwise report what is missing and leave it open.
    Download/install the entire `skills/managed-workflows-quickstart` folder during onboarding,
    including `SKILL.md`, `scale_probe.py`, `size_calculator.py`, `mw_telemetry.py`, `mw_sweep.py`
@@ -158,7 +174,7 @@ Call `set_onboarding_checklist` with five steps:
 
    Re-check the note and the five supporting files before completing the skills step. Apply the
    note on reruns even when installation was skipped; missing code or the priority note means
-   the step is incomplete. Do not vendor this folder into either Hamiltonian Simulations checkout.
+   the step is incomplete. Do not vendor this folder into any Hamiltonian Simulations checkout.
 
 4. **IBM Quantum managed workflows.** Ask the user whether the `lahs-workflows` deployments are
    running on their managed workflows instance, and ask them to confirm the titles: `lahs-workflows`
@@ -238,17 +254,21 @@ Call `set_onboarding_checklist` with five steps:
    `mark_onboarding_complete`. If the `function` check failed or IBM Quantum managed workflows are
    not deployed, say setup is complete for everything else and leave that step open; don't mark it
    done just to finish onboarding. Explain that workflows run on IBM Quantum managed workflows and
-   that this agent's skills guide the next steps:
-   `run-workflow` prepares and runs a pipeline, `preflight` checks access before a job,
+   that this agent's skills guide the next steps; the workflow, study and report skills run in the
+   `lahs-workflows` checkout, so work from `~/work/lahs-workflows` (`cd` there first):
+   `run-lahs-workflow` prepares and runs a pipeline, `run-managed-workflow` runs it on IBM Quantum
+   managed workflows (and builds and deploys both titles), `preflight` checks access before a job,
    `report-run` publishes the science report, and `agent-run-report` always saves usage JSON and
    publishes the operator meta-report on request; `connect-cluster` sets up the secondary cluster path;
-   `paper-grounding` reads a paper page by page; `run-research-study` runs multi-run studies,
+   `paper-grounding` reads a paper page by page; `paper-reading` reads one paper at a chosen depth,
+   `literature-survey` surveys a question across papers, `check-license` checks a dependency's
+   licence terms and `lsf-jobs` submits jobs to an LSF cluster; `run-research-study` runs multi-run
+   studies (`quantum-run-research-study` for lahs-workflows),
    `report-agent-issue` files problems as GitHub issues and `request-skill` turns a missing
-   procedure into a skill, each with the rules of the repository it works in. From lahs-workflows
-   come `run-lahs-workflow`, `run-managed-workflow` (builds and deploys both titles),
-   `analyse-sweep` and `build-surface-model` (slab/adsorbate geometries). If a skill is not listed, read
-   its `SKILL.md` under `~/work/lahs-agentic-workflows/skills/` or `~/work/lahs-workflows/skills/`
-   instead.
+   procedure into a skill, each with the rules of the repository it works in; `analyse-sweep`
+   judges a sweep and `build-surface-model` builds slab/adsorbate geometries. If a skill is not
+   listed, read its `SKILL.md` under `~/work/aa-workflows-skills/skills/` instead (`bin/dam-setup
+   fetch aa-workflows-skills` first).
 
 ## Optional add-on: shell satellite for your cluster
 
@@ -256,7 +276,7 @@ This is optional; it does not replace the managed-workflows account/deployment c
 Offer it when the user wants an HPC cluster over SSH/LSF or an OpenShift cluster over MLBatch
 through their own PC. To use the satellite, the user must already have working connections from
 their PC to the selected backends.
-Read `skills/connect-cluster/references/satellite.md` from the agentic checkout and keep its
+Read the `connect-cluster` skill's `references/satellite.md` and keep its
 visible checklist; it names the cluster-specific variables and checks for each backend. The user
 prepares Git access, `git`, `uv`, `dam`, backend logins, COS/rclone access and the site variables
 that reference lists on their PC, then runs, from their local
@@ -288,7 +308,7 @@ This is a general Bash shell using the user's environment and
 permissions. The launcher clones or pulls the checkout and runs `uv sync --extra core --inexact`;
 logins and cluster provisioning remain user setup steps.
 
-For every run, follow `skills/run-workflow/references/satellite.md`: create the YAML locally in
+For every run, follow the `connect-cluster` skill's `references/satellite-runs.md`: create the YAML locally in
 DAM, validate it, send it as base64 through Bash, decode and verify it on the PC, then execute
 that decoded YAML. **All satellite workflows use the dataplane**, with a COS home store and
 sites dispatching to an HPC cluster over `lsf` or an OpenShift cluster over `mlbatch`. After
@@ -296,6 +316,7 @@ running, **fetch the results from COS into DAM and analyze them**, publish the s
 save usage JSON. A remote log or successful command exit alone is insufficient.
 
 For a generic OpenShift/MLBatch cluster whose API DAM can reach, the agent can instead use an
-attached Kubernetes/OpenShift connection directly. Follow `skills/connect-cluster/references/direct.md`
+attached Kubernetes/OpenShift connection directly. Follow the `connect-cluster` skill's
+`references/direct.md`
 for the host setup and sandbox coordinator; use the satellite path above for a cluster that DAM
 cannot reach directly.

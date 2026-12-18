@@ -160,8 +160,9 @@ Call `set_onboarding_checklist` with five steps:
      `managed-workflows-quickstart`.
 
    If your harness has no skill tools, run the two commands above for the Hamiltonian
-   Simulations skills and have the user enable the three Qiskit skills in DAM's Skills
-   UI. Confirm all three Qiskit skills are available with their bundled scripts and references.
+   Simulations skills, then read each skill's `SKILL.md` from `~/.agents/skills/<name>/` (or
+   `~/work/aa-workflows-skills/skills/<name>/`) when its task comes up, and have the user enable
+   the three Qiskit skills in DAM's Skills UI. Confirm all three Qiskit skills are available with their bundled scripts and references.
    The other nineteen must be installed, or copied by `bin/dam-setup install-skills`. The kit sets `AAS_DOMAIN=quantum` for every agent
    process, so the skills read their quantum sections. Complete the quickstart checks below before
    calling `complete_onboarding_step` for `skills`; otherwise report what is missing and leave it open.

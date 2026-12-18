@@ -33,8 +33,10 @@ In its first session, the agent:
    `lahs-workflows` into `~/work/lahs-workflows`, and installs the minimal tooling environment;
 3. checks access — GitHub Enterprise *or* the read-only COS mirror (`s3://hs-distributions-bucket/hamiltonian-simulations-kit/` on `s3.us-south.cloud-object-storage.appdomain.cloud`);
 4. automatically registers the `https://github.com/Qiskit/skills` source if missing and installs its three declared skills;
-   installs the other nineteen from the `aa-workflows-skills` source, or reads them from its
-   checkout (`bin/dam-setup fetch aa-workflows-skills`) when that source is missing;
+   installs the other nineteen from the `aa-workflows-skills` source, or, when that source is
+   missing or DAM cannot reach github.ibm.com, fetches its checkout (`bin/dam-setup fetch
+   aa-workflows-skills`) and copies them into `~/.agents/skills` (`bin/dam-setup install-skills`),
+   so new sessions load them;
 5. guides you through saving your IBM Quantum account (managed workflows instance CRN and API key) using
    the session's terminal;
 6. confirms that the `lahs-workflows` IBM Quantum managed workflows are deployed.
@@ -50,8 +52,8 @@ The kit declares these skills:
 
 If the platform did not install them at creation, onboarding installs them from the two sources;
 onboarding automatically registers the Qiskit source if missing. If the `aa-workflows-skills`
-source is missing, its skills remain readable from its fetched checkout, so adding that source is
-optional. The kit sets `AAS_DOMAIN=quantum` (and `bin/dam-setup setup` for the sandbox's shells),
+source is missing, `bin/dam-setup install-skills` copies its skills from the fetched checkout
+into `~/.agents/skills`, where new sessions load them, so adding that source is optional. The kit sets `AAS_DOMAIN=quantum` (and `bin/dam-setup setup` for the sandbox's shells),
 so the skills read their quantum sections.
 
 ## Optional shell satellite

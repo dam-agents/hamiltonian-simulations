@@ -32,7 +32,8 @@ connections:
 # each source is the repository URL (no tree or subdirectory URL). The platform
 # installs these only from sources that already exist; ONBOARDING step 3 installs
 # all of them, registering the Qiskit source automatically if missing. A missing
-# aa-workflows-skills source falls back to its checkout (bin/dam-setup fetch aa-workflows-skills).
+# aa-workflows-skills source falls back to its checkout (bin/dam-setup fetch aa-workflows-skills,
+# then bin/dam-setup install-skills copies these skills into ~/.agents/skills).
 # DAM's kit format lists skills by name (it has no @group). These are the kit's core and infra
 # skills, the two DAM adapters it uses, and the quantum skills a DAM run needs; agent-sessions
 # records each session, and experience is required by the run skills.

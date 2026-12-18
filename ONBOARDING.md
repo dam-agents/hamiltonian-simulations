@@ -141,9 +141,12 @@ Call `set_onboarding_checklist` with five steps:
      install the listed skills from `aa-workflows-skills` instead of skipping them.
    - If a source exists but a listed skill is missing, refresh the source first (`dam skill source
      refresh <url>` drops its scan cache; the next catalog re-scans upstream), then install it.
-   - If the Hamiltonian Simulations source is missing, do not block onboarding: run
-     `bin/dam-setup fetch aa-workflows-skills` (git, else the COS mirror) and read its skills from
-     `~/work/aa-workflows-skills/skills/`. Acknowledge that the source is missing, and mention
+   - If the Hamiltonian Simulations source is missing, or installing from it fails (DAM cannot
+     reach github.ibm.com, as on the COS route), do not block onboarding: run
+     `bin/dam-setup fetch aa-workflows-skills` (git, else the COS mirror), then
+     `bin/dam-setup install-skills`, which copies the kit's nineteen skills from that checkout into
+     `~/.agents/skills` (where DAM installs skills), so every new session loads them as if DAM had
+     installed them; rerun both to update them. Acknowledge that the source is missing, and mention
      that adding it in DAM's **Skills → Add source** is optional (use the repository URL; it
      exposes `skills/` at the repository root). The user may also run `dam skill source add <url>`
      from their machine.
@@ -156,11 +159,10 @@ Call `set_onboarding_checklist` with five steps:
    - `Qiskit/skills`: `select-error-mitigation`, `simulate-fermionic-systems`,
      `managed-workflows-quickstart`.
 
-   If your harness has no skill tools, read the Hamiltonian Simulations `SKILL.md` files from
-   `~/work/aa-workflows-skills/skills/` (if that folder is not there, run `bin/dam-setup fetch
-   aa-workflows-skills` first) and have the user enable the three Qiskit skills in DAM's Skills
+   If your harness has no skill tools, run the two commands above for the Hamiltonian
+   Simulations skills and have the user enable the three Qiskit skills in DAM's Skills
    UI. Confirm all three Qiskit skills are available with their bundled scripts and references.
-   The other nineteen must be installed or readable from that checkout. The kit sets `AAS_DOMAIN=quantum` for every agent
+   The other nineteen must be installed, or copied by `bin/dam-setup install-skills`. The kit sets `AAS_DOMAIN=quantum` for every agent
    process, so the skills read their quantum sections. Complete the quickstart checks below before
    calling `complete_onboarding_step` for `skills`; otherwise report what is missing and leave it open.
    Download/install the entire `skills/managed-workflows-quickstart` folder during onboarding,

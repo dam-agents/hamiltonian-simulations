@@ -1,13 +1,21 @@
 # Hamiltonian Simulations on IBM Quantum hardware
 
+This public starter kit is superseded by `distribution-starter-kit/` for agents running from a
+distribution archive.
 A DAM starter kit for running Hamiltonian simulation workflows on IBM Quantum hardware.
 
 This repository is only the kit definition: [`kit.yaml`](kit.yaml) and
-[`ONBOARDING.md`](ONBOARDING.md). The Hamiltonian Simulations knowledge bases are provided by the
-GitHub Enterprise repositories:
-
-- [`lahs-agentic-workflows`](https://github.ibm.com/LAHS/lahs-agentic-workflows) — `connect-cluster`, `preflight`, `run-workflow`, `report-run`, `agent-run-report`, `paper-grounding`, `run-research-study`, `report-agent-issue`, `request-skill`
-- [`lahs-workflows`](https://github.ibm.com/LAHS/lahs-workflows) — `run-lahs-workflow`, `run-managed-workflow`, `analyse-sweep`, `build-surface-model`
+[`ONBOARDING.md`](ONBOARDING.md). The Hamiltonian Simulations skills come from the GitHub
+Enterprise repository
+[`aa-workflows-skills`](https://github.ibm.com/LAHS/aa-workflows-skills): `report-agent-issue`,
+`request-skill`, `agent-run-report`, `agent-sessions`, `experience`, `run-research-study`,
+`paper-grounding`, `paper-reading`, `literature-survey`, `check-license`, `report-run`,
+`analyse-sweep`, `lsf-jobs`, `run-lahs-workflow`, `run-managed-workflow`,
+`quantum-run-research-study`, `build-surface-model`, `connect-cluster`, `preflight`. Each
+skill's own scripts ship with it; the kit and pipeline commands they call come from the
+knowledge bases
+[`lahs-agentic-workflows`](https://github.ibm.com/LAHS/lahs-agentic-workflows) and
+[`lahs-workflows`](https://github.ibm.com/LAHS/lahs-workflows).
 
 Three additional skills come from [`Qiskit/skills`](https://github.com/Qiskit/skills):
 `select-error-mitigation`, `simulate-fermionic-systems` and `managed-workflows-quickstart`.
@@ -25,8 +33,10 @@ In its first session, the agent:
    `lahs-workflows` into `~/work/lahs-workflows`, and installs the minimal tooling environment;
 3. checks access — GitHub Enterprise *or* the read-only COS mirror (`s3://hs-distributions-bucket/hamiltonian-simulations-kit/` on `s3.us-south.cloud-object-storage.appdomain.cloud`);
 4. automatically registers the `https://github.com/Qiskit/skills` source if missing and installs its three declared skills;
-   installs the other thirteen from the Hamiltonian Simulations sources, or reads them from the
-   checkouts when those sources are missing;
+   installs the other nineteen from the `aa-workflows-skills` source, or, when that source is
+   missing or DAM cannot reach github.ibm.com, fetches its checkout (`bin/dam-setup fetch
+   aa-workflows-skills`) and copies them into `~/.agents/skills` (`bin/dam-setup install-skills`),
+   so new sessions load them;
 5. guides you through saving your IBM Quantum account (managed workflows instance CRN and API key) using
    the session's terminal;
 6. confirms that the `lahs-workflows` IBM Quantum managed workflows are deployed.
@@ -37,16 +47,14 @@ since dropping the flag selects `dam` from that preset.
 
 The kit declares these skills:
 
-- `connect-cluster`, `preflight`, `run-workflow`, `report-run`, `agent-run-report`,
-  `paper-grounding`, `run-research-study`, `report-agent-issue`, `request-skill` from
-  `lahs-agentic-workflows`;
-- `run-lahs-workflow`, `run-managed-workflow`, `analyse-sweep`, `build-surface-model` from
-  `lahs-workflows`;
+- the nineteen above from `aa-workflows-skills`;
 - `select-error-mitigation`, `simulate-fermionic-systems`, `managed-workflows-quickstart` from `Qiskit/skills`.
 
-If the platform did not install them at creation, onboarding installs them from the three sources;
-onboarding automatically registers the Qiskit source if missing. If either Hamiltonian Simulations source is missing,
-its skills remain readable from the cloned checkouts, so adding those sources is optional.
+If the platform did not install them at creation, onboarding installs them from the two sources;
+onboarding automatically registers the Qiskit source if missing. If the `aa-workflows-skills`
+source is missing, `bin/dam-setup install-skills` copies its skills from the fetched checkout
+into `~/.agents/skills`, where new sessions load them, so adding that source is optional. The kit sets `AAS_DOMAIN=quantum` (and `bin/dam-setup setup` for the sandbox's shells),
+so the skills read their quantum sections.
 
 ## Optional shell satellite
 
@@ -62,7 +70,7 @@ DAM for analysis and reporting. See [onboarding](ONBOARDING.md#optional-add-on-s
 
 ## Before you start
 
-- Access to the Hamiltonian Simulations knowledge bases — either via `github.ibm.com` (GitHub Enterprise) *or* the read-only COS mirror `hs-distributions-bucket/hamiltonian-simulations-kit` on `s3.us-south.cloud-object-storage.appdomain.cloud`.
+- Access to the Hamiltonian Simulations knowledge bases and `aa-workflows-skills` — either via `github.ibm.com` (GitHub Enterprise) *or* the read-only COS mirror `hs-distributions-bucket/hamiltonian-simulations-kit` on `s3.us-south.cloud-object-storage.appdomain.cloud`.
 - An IBM Quantum account with a managed workflows instance (its CRN and an IBM Cloud API key).
 - The `lahs-workflows` (CPU) and `lahs-workflows-gpu` (GPU) IBM Quantum managed workflows deployed. If they are
   not deployed, onboarding explains how to deploy them from a `lahs-workflows` checkout.

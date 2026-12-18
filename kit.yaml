@@ -2,7 +2,7 @@
 # This public DAM starter kit seeds its own kit.yaml and ONBOARDING.md into the
 # agent's home directory. The GHE seed cannot land, so the first session clones
 # lahs-agentic-workflows into ~/work/lahs-agentic-workflows and runs
-# bin/dam-setup setup there; the GHE skills are installed from that repo.
+# bin/dam-setup setup there; the GHE skills are installed from aa-workflows-skills.
 schemaVersion: v1
 id: hs-workflows-runner
 name: Hamiltonian Simulations
@@ -21,45 +21,64 @@ harnesses: [claude-code, codex, pi, bob]
 connections:
   - accepts: [github-enterprise]
     required: false
-    note: Requires read access to LAHS/lahs-agentic-workflows and LAHS/lahs-workflows on github.ibm.com. Not needed if you use the Object Storage mirror.
+    note: Requires read access to LAHS/lahs-agentic-workflows, LAHS/lahs-workflows and LAHS/aa-workflows-skills on github.ibm.com. Not needed if you use the Object Storage mirror.
   - accepts: [object-storage]
     required: false
     note: Read-only mirror of the Hamiltonian Simulations knowledge bases as tgz bundles (hs-distributions-bucket/hamiltonian-simulations-kit on s3.us-south.cloud-object-storage.appdomain.cloud). Used when github.ibm.com is not reachable. The agent never writes there; grant any Object Storage connection with that endpoint/bucket (name is auto-discovered by endpoint).
 
-# The public kit repo has no skills of its own: the Hamiltonian Simulations knowledge bases are
-# provided by the GitHub Enterprise repositories, alongside skills from Qiskit/skills.
-# All three expose skills/ at the repository root, so
+# The public kit repo has no skills of its own: the Hamiltonian Simulations skills come from
+# the GitHub Enterprise repository aa-workflows-skills, alongside skills from Qiskit/skills.
+# Both expose skills/ at the repository root, so
 # each source is the repository URL (no tree or subdirectory URL). The platform
 # installs these only from sources that already exist; ONBOARDING step 3 installs
-# all of them, registering the Qiskit source automatically if missing. Missing GHE sources
-# fall back to the cloned checkouts.
+# all of them, registering the Qiskit source automatically if missing. A missing
+# aa-workflows-skills source falls back to its checkout (bin/dam-setup fetch aa-workflows-skills,
+# then bin/dam-setup install-skills copies these skills into ~/.agents/skills).
+# DAM's kit format lists skills by name (it has no @group). These are the kit's core and infra
+# skills, the two DAM adapters it uses, and the quantum skills a DAM run needs; agent-sessions
+# records each session, and experience is required by the run skills.
 skills:
-  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
-    name: connect-cluster
-  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
-    name: preflight
-  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
-    name: run-workflow
-  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
-    name: report-run
-  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
-    name: agent-run-report
-  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
-    name: paper-grounding
-  - source: https://github.ibm.com/LAHS/lahs-workflows
-    name: run-lahs-workflow
-  - source: https://github.ibm.com/LAHS/lahs-workflows
-    name: run-managed-workflow
-  - source: https://github.ibm.com/LAHS/lahs-workflows
-    name: analyse-sweep
-  - source: https://github.ibm.com/LAHS/lahs-workflows
-    name: build-surface-model
-  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
-    name: run-research-study
-  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
     name: report-agent-issue
-  - source: https://github.ibm.com/LAHS/lahs-agentic-workflows
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
     name: request-skill
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: agent-run-report
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: agent-sessions
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: experience
+  # Both study skills: enable-skills would take only the subcase and copy the generic engine into
+  # its bin/_base, but DAM installs each skill in its own folder without that copy, so
+  # quantum-run-research-study finds its study engine in the run-research-study folder beside it.
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: run-research-study
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: paper-grounding
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: paper-reading
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: literature-survey
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: check-license
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: report-run
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: analyse-sweep
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: lsf-jobs
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: run-lahs-workflow
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: run-managed-workflow
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: quantum-run-research-study
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: build-surface-model
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: connect-cluster
+  - source: https://github.ibm.com/LAHS/aa-workflows-skills
+    name: preflight
   - source: https://github.com/Qiskit/skills
     name: select-error-mitigation
   - source: https://github.com/Qiskit/skills
@@ -104,6 +123,12 @@ egressRules:
     method: GET
   - host: api.crossref.org
     method: GET
+  - host: api.semanticscholar.org
+    method: GET
+  - host: api.openalex.org
+    method: GET
+  - host: huggingface.co
+    method: GET
   - host: doi.org
     method: GET
   - host: arxiv.org
@@ -136,6 +161,10 @@ egressRules:
 env:
   - name: LAHS_SITE
     value: "dam"
+  # The aa-workflows-skills skills read their quantum section (bin/dam-setup also sets it for
+  # shells it did not start).
+  - name: AAS_DOMAIN
+    value: "quantum"
 
 # The first turn of a new agent. Every step in ONBOARDING.md is safe to re-run.
 onboarding:
@@ -147,7 +176,7 @@ onboarding:
     install the execution env (`uv sync --extra core`/`--all-extras`) or run the pipeline from the
     checkout. Then check GitHub access, automatically register the https://github.com/Qiskit/skills
     skill source if missing using skill source tools or `dam skill source add`,
-    install the sixteen listed skills from the three sources, download the complete managed-workflows-quickstart
+    install the twenty-two listed skills from the two sources, download the complete managed-workflows-quickstart
     folder from Qiskit and add its run-managed-workflow priority note as ONBOARDING.md specifies, guide
     the user through saving their IBM
     Quantum account (managed workflows instance CRN and API key,

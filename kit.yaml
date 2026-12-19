@@ -180,7 +180,7 @@ onboarding:
     folder from Qiskit and add its run-managed-workflow priority note as ONBOARDING.md specifies, guide
     the user through saving their IBM
     Quantum account (managed workflows instance CRN and API key,
-    typed into a hidden prompt in DAM's Terminal (browser) or a local shell), and
+    typed into a hidden prompt on the user's own machine and uploaded with dam file put), and
     confirm the deployed IBM Quantum managed workflows. Only mark the function step complete
     after both titles load; leave it open on a network error or 503. Explain the
     skills at the end.

@@ -37,8 +37,8 @@ In its first session, the agent:
    missing or DAM cannot reach github.ibm.com, fetches its checkout (`bin/dam-setup fetch
    aa-workflows-skills`) and copies them into `~/.agents/skills` (`bin/dam-setup install-skills`),
    so new sessions load them;
-5. guides you through saving your IBM Quantum account (managed workflows instance CRN and API key) using
-   the session's terminal;
+5. guides you through saving your IBM Quantum account (managed workflows instance CRN and API key), saved on
+   your own machine and uploaded into the agent with `dam file put`;
 6. confirms that the `lahs-workflows` IBM Quantum managed workflows are deployed.
 
 The kit presets `LAHS_SITE=dam`, so a workflow YAML needs no per-site setting here. A YAML with

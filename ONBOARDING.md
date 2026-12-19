@@ -35,8 +35,8 @@ Call `set_onboarding_checklist` with five steps:
   Hamiltonian Simulations knowledge bases and aa-workflows-skills on github.ibm.com (or the Object
   Storage mirror)";
 - id `skills`, label "Set up the twenty-two skills from aa-workflows-skills and Qiskit";
-- id `account`, label "Save your IBM Quantum account (managed workflows instance CRN and API key) in the
-  session's terminal";
+- id `account`, label "Save your IBM Quantum account (managed workflows instance CRN and API key) on
+  your machine and upload it to this agent";
 - id `function`, label "Confirm the deployed IBM Quantum managed workflows (CPU and GPU)".
 
 1. **Clone and update the GHE checkout (first).** The public kit seed cannot contain the GHE
@@ -199,26 +199,26 @@ Call `set_onboarding_checklist` with five steps:
       and the CRN of the IBM Quantum instance that holds IBM Quantum managed workflows (IBM Quantum
       platform → Instances; the managed workflows instance, not a runtime-only one).
 
-   b. Ask the user to run the command in a terminal that can show the hidden prompt. Give both
-      routes:
-      - **In DAM (no local terminal):** open the agent, start a new session with no messages, and
-        choose **Terminal (browser)** beside the message box. Run the command there. If the hidden
-        prompt does not appear, fall back to the local route below.
-      - **From their machine:** run `dam ssh connect <this agent's name>` for a plain shell.
-        Replace the placeholder with this agent's own name — the sandbox exports it as
-        `$PLATFORM_AGENT_NAME` (run `echo $PLATFORM_AGENT_NAME`; if it is empty, `$HOSTNAME` is the
-        agent ID), so give the user the literal command, ready to copy-paste. The UI's
-        **VS Code / Zed (local)** shows the same command; **Terminal (local)** shows `dam chat`,
-        which attaches the harness TUI rather than a plain shell.
+   b. DAM has no shell into the sandbox (no browser terminal, no `dam ssh`), and a chat `!` has no
+      hidden prompt. The user saves the account on their own machine, in their own terminal, from
+      their checkout of this repository with `dam` signed in, and uploads the file into this agent.
+      Give them the block with this agent's name filled in — the sandbox exports it as
+      `$PLATFORM_AGENT_NAME` (if it is empty, `$HOSTNAME` is the agent ID) — ready to copy-paste:
 
       ```bash
-      ~/work/lahs-agentic-workflows/bin/qiskit-account --name lahs-functions
+      tmp=$(mktemp -d)
+      UV_CACHE_DIR=~/.cache/uv HOME="$tmp" bin/qiskit-account --name lahs-functions
+      dam file put <this agent's name> "$tmp/.qiskit/qiskit-ibm.json" .qiskit/qiskit-ibm.json
+      rm -rf "$tmp"
       ```
 
-      Paste the API key at the hidden prompt, then pick the managed workflows instance from the list (or
-      pass `--instance <CRN>`). Wait until it prints `saved account`.
+      The scratch `HOME` keeps their own `~/.qiskit` untouched. They paste the API key at the hidden
+      prompt, pick the managed workflows instance from the list (or pass `--instance <CRN>`), and
+      wait until it prints `saved account`. If `~/.qiskit/qiskit-ibm.json` already exists here, the
+      upload needs `--overwrite`, which replaces every account in it: tell the user first.
 
-   c. Check it yourself: `~/work/lahs-agentic-workflows/bin/qiskit-account check` must list
+   c. Check it yourself: `chmod 600 ~/.qiskit/qiskit-ibm.json`, then
+      `~/work/lahs-agentic-workflows/bin/qiskit-account check` must list
       `lahs-functions` with its CRN (not
       `can not connect`). A TLS EOF,
       `InvalidAccountError` or timeout means a blocked host: ask the user to approve it in DAM's
